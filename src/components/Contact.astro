@@ -1,0 +1,93 @@
+---
+import { contact, lineOrder, person } from '../data/site';
+
+const mailto = `mailto:${person.email}?subject=${encodeURIComponent(contact.subject)}`;
+---
+
+<section id="contact">
+  <div class="wrap">
+    <div class="ask">
+      <div>
+        <h2>{contact.title}</h2>
+        <p class="lead">{contact.text}</p>
+      </div>
+      <dl>
+        {contact.facts.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </div>
+
+    <div class="terminus">
+      <div class="tracks" aria-hidden="true">{lineOrder.map((line) => <span class={line} />)}</div>
+      <div class="reach">
+        <a class="email" href={mailto}>{person.email}</a>
+        <div class="ways">
+          <button class="button" type="button" data-copy={person.email} hidden>Copy<span class="visually-hidden"> email address</span></button>
+          <a href={person.linkedin}>LinkedIn</a>
+          <a href={person.github}>GitHub</a>
+          <span class="visually-hidden" role="status"></span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>© {new Date().getFullYear()} {person.name}</p>
+      <p>No cookies, no trackers. <a href={person.source}>Source code</a></p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // The button only appears where the browser can actually copy.
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const status = document.querySelector('[role="status"]');
+  if (button && status && navigator.clipboard) {
+    const label = [...button.childNodes];
+    let timer: number | undefined;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      let message = 'Copied';
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+      } catch {
+        message = 'Couldn’t copy';
+      }
+      button.textContent = message;
+      status.textContent = message;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.replaceChildren(...label);
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  section { background: var(--band); color: var(--on-band); padding-bottom: 32px; overflow: clip; }
+  h2 { max-width: 20ch; }
+  .lead { margin-top: 16px; font-size: 1.125rem; color: var(--on-band-muted); }
+  a:focus-visible, button:focus-visible { outline-color: var(--on-band); }
+
+  /* All four lines end at one station: the email address. */
+  .terminus { --step: 21px; position: relative; display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); margin-block: clamp(36px, 5vw, 64px); }
+  .tracks { position: relative; flex: none; display: grid; align-content: space-between; width: 26px; height: 104px; padding-block: 12px; border: 5px solid var(--on-band); border-radius: 13px; }
+  .tracks span { position: relative; height: 11px; }
+  .tracks span::before { content: ''; position: absolute; right: 21px; top: 0; bottom: 0; width: 100vw; background: var(--line); }
+  .reach { display: grid; gap: 14px; }
+  .email { font-size: clamp(1.18rem, 0.35rem + 3.7vw, 3.1rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; text-decoration-thickness: 0.07em; }
+  .email:hover { text-decoration-thickness: 0.13em; }
+  .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; }
+  .ways a { display: inline-flex; align-items: center; min-height: 44px; padding-top: 0.15em; font-weight: 700; }
+  .button { min-width: 6.4rem; justify-content: center; background: var(--on-band); color: #12161d; }
+
+  .ask { display: grid; gap: 36px; }
+  dl { display: grid; gap: 18px; align-content: start; }
+  dt { color: var(--on-band-muted); }
+  dd { font-weight: 600; line-height: 1.45; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: clamp(40px, 6vw, 72px); padding-top: 24px; border-top: 1px solid #3a4451; font-size: 1rem; color: var(--on-band-muted); }
+
+  @media (min-width: 900px) {
+    .ask { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 7vw, 104px); }
+    dl { padding-top: 10px; }
+  }
+</style>

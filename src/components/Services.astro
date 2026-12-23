@@ -1,0 +1,53 @@
+---
+import { alsoWrites, lineNames, services } from '../data/site';
+---
+
+<section id="services">
+  <div class="wrap">
+    <h2>Four things you can hire me for</h2>
+    <p class="lead">Each line on the map is a service. Most of my projects sit where two or more of them meet.</p>
+
+    {services.map(({ line, title, text, stops }) => (
+      <article id={line} class={line}>
+        <div class="about">
+          <span class="badge">{lineNames[line]}</span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
+        <ul aria-label={`What ${lineNames[line].toLowerCase()} covers`}>
+          {stops.map((stop) => <li>{stop}</li>)}
+        </ul>
+      </article>
+    ))}
+
+    <p class="also">{alsoWrites}</p>
+  </div>
+</section>
+
+<style>
+  section { overflow: clip; }
+  .lead { margin-top: 16px; font-size: 1.125rem; color: var(--muted); }
+  article { position: relative; display: grid; gap: 22px; margin-top: 44px; }
+  .about { display: grid; justify-items: start; gap: 12px; }
+  .about p { color: var(--muted); }
+  .also { margin-top: clamp(40px, 5vw, 64px); font-size: 1.125rem; }
+
+  /* Line diagram: vertical on small screens. */
+  li { position: relative; padding: 0 0 14px 34px; font-weight: 600; line-height: 1.35; }
+  li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 11px; background: var(--line); }
+  li:first-child::before { border-radius: 6px 6px 0 0; }
+  li:last-child { padding-bottom: 6px; }
+  li:last-child::before { border-radius: 0 0 6px 6px; }
+  li::after { content: ''; position: absolute; left: 1.5px; top: 0.42em; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); }
+
+  /* From 900px the line leaves the badge and runs off the right edge of the screen. */
+  @media (min-width: 900px) {
+    article { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 88px); margin-top: 60px; }
+    article::before { content: ''; position: absolute; left: 0; right: -100vw; top: 8px; height: 13px; border-radius: 7px 0 0 7px; background: var(--line); }
+    .badge { position: relative; margin-bottom: 8px; }
+    ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    li, li:last-child { padding: 43px 20px 0 0; }
+    li::before { display: none; }
+    li::after { left: 1px; top: 10px; width: 9px; height: 9px; }
+  }
+</style>

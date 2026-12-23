@@ -1,0 +1,37 @@
+---
+import { contact, hero, person } from '../data/site';
+import HeroMap from './HeroMap.astro';
+---
+
+<div class="hero">
+  <div class="wrap stage">
+    <div class="pitch">
+      <h1>{hero.title}</h1>
+      <p>{hero.text}</p>
+      <div class="actions">
+        <a class="button" href={`mailto:${person.email}?subject=${encodeURIComponent(contact.subject)}`}>Email me about a project</a>
+        <a class="more" href="#work">See my work</a>
+      </div>
+    </div>
+    <HeroMap />
+  </div>
+</div>
+
+<style>
+  .hero { overflow: clip; padding-block: 12px clamp(40px, 6vw, 72px); }
+  h1 { font-size: clamp(2.5rem, 1.5rem + 4.4vw, 3.5rem); line-height: 1.03; letter-spacing: -0.025em; }
+  .pitch { display: grid; gap: 20px; max-width: 36rem; margin-bottom: 36px; }
+  .pitch p { font-size: 1.125rem; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 4px; }
+  .more { display: inline-flex; align-items: center; min-height: 48px; padding-top: 0.15em; font-weight: 700; }
+
+  /* From 1024px the text sits in the gap the lines leave at the top left. */
+  @media (min-width: 1024px) {
+    .stage { display: grid; }
+    .stage > :global(*) { grid-area: 1 / 1; }
+    .pitch { z-index: 1; align-content: start; align-self: start; width: 53%; max-width: none; margin: 1.2vw 0 0; gap: clamp(12px, 1.6vw, 22px); }
+    h1 { font-size: clamp(2.8rem, 4.4vw, 3.75rem); text-wrap: wrap; }
+    .pitch p { width: 85%; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.5; }
+  }
+  @media (min-width: 1024px) and (max-width: 1180px) { .pitch p { width: 79%; } }
+</style>

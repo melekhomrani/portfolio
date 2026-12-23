@@ -1,0 +1,213 @@
+---
+/**
+ * The hero map: four service lines, with projects at the stations where they
+ * meet. It is drawn twice, wide for large screens and compact for small ones,
+ * because a scaled-down map would have unreadable labels.
+ */
+import { lineNames, type Line } from '../data/site';
+import { track, type Point } from '../lib/track';
+
+type Side = 'left' | 'right' | 'above' | 'below';
+type Stop = { at: Point; label: string[]; side: Side; dx?: number; dy?: number };
+type Station = Stop & { project: string; to?: Point };
+type Map = {
+  name: string;
+  viewBox: string;
+  tracks: { line: Line; d: string }[];
+  /** Where the train runs once after load: from commit to production. */
+  ride: string;
+  badges: { line: Line; at: Point; width: number }[];
+  stops: Stop[];
+  stations: Station[];
+  gap: number;
+  leading: number;
+};
+
+const wide: Map = {
+  name: 'wide',
+  viewBox: '0 0 1240 640',
+  gap: 19,
+  leading: 20,
+  tracks: [
+    {
+      line: 'operations',
+      d: track([[780, 96], [1020, 96], [1120, 196], [1120, 470], [1020, 570], [780, 570], [680, 470], [680, 196]], 46, true),
+    },
+    { line: 'infrastructure', d: track([[930, 22], [930, 570]], 0) },
+    { line: 'security', d: track([[-1400, 582], [548, 582], [1040, 90], [2640, 90]], 46) },
+    { line: 'delivery', d: track([[-1400, 500], [470, 500], [630, 340], [2640, 340]], 46) },
+  ],
+  ride: track([[70, 500], [470, 500], [630, 340], [1200, 340]], 46),
+  badges: [
+    { line: 'infrastructure', at: [930, 22], width: 128 },
+    { line: 'delivery', at: [44, 500], width: 88 },
+    { line: 'security', at: [44, 582], width: 88 },
+    { line: 'operations', at: [815, 570], width: 112 },
+  ],
+  stops: [
+    { at: [140, 500], label: ['Commit'], side: 'above' },
+    { at: [232, 500], label: ['CI/CD'], side: 'above' },
+    { at: [412, 500], label: ['Docker'], side: 'above' },
+    { at: [552, 418], label: ['Argo CD'], side: 'right', dy: 14 },
+    { at: [1040, 340], label: ['Helm'], side: 'above' },
+    { at: [1200, 340], label: ['Production'], side: 'above', dx: -4 },
+    { at: [170, 582], label: ['OAuth2 / OIDC'], side: 'below' },
+    { at: [462, 582], label: ['Keycloak'], side: 'below' },
+    { at: [622, 508], label: ['PKI and TLS'], side: 'left', dy: -6 },
+    { at: [930, 200], label: ['Key Vault'], side: 'right', dy: 12 },
+    { at: [930, 148], label: ['Azure'], side: 'left' },
+    { at: [930, 270], label: ['Terraform'], side: 'right', dy: 4 },
+    { at: [930, 462], label: ['Pulumi, OpenTofu'], side: 'right' },
+    { at: [680, 262], label: ['Prometheus'], side: 'left' },
+    { at: [830, 96], label: ['Grafana'], side: 'above' },
+    { at: [1120, 262], label: ['Datadog'], side: 'right' },
+  ],
+  stations: [
+    { project: 'mail-api', at: [340, 500], to: [340, 582], label: ['Secure', 'Mail API'], side: 'right', dy: 31, dx: 0 },
+    { project: 'hardening', at: [790, 340], label: ['Kubernetes', 'hardening'], side: 'right', dx: -10, dy: 40 },
+    { project: 'container-apps', at: [930, 340], label: ['Mail API on', 'Container Apps'], side: 'right', dy: 36 },
+    { project: 'kafka', at: [930, 570], label: ['Kafka platform'], side: 'right', dy: 34 },
+    { project: 'service-desk', at: [1120, 430], label: ['Service', 'desk'], side: 'right', dx: 3, dy: -6 },
+  ],
+};
+
+const compact: Map = {
+  name: 'compact',
+  viewBox: '0 0 360 372',
+  gap: 13,
+  leading: 16,
+  tracks: [
+    {
+      line: 'operations',
+      d: track([[84, 62], [196, 62], [246, 112], [246, 278], [196, 328], [84, 328], [34, 278], [34, 112]], 24, true),
+    },
+    { line: 'infrastructure', d: track([[158, 18], [158, 328]], 0) },
+    { line: 'security', d: track([[-900, 122], [22, 122], [146, 246], [172, 246], [296, 122], [1260, 122]], 24) },
+    { line: 'delivery', d: track([[-900, 186], [1260, 186]], 0) },
+  ],
+  ride: track([[-20, 186], [310, 186]], 0),
+  badges: [
+    { line: 'infrastructure', at: [158, 18], width: 104 },
+    { line: 'delivery', at: [324, 186], width: 70 },
+    { line: 'security', at: [324, 122], width: 70 },
+    { line: 'operations', at: [92, 328], width: 90 },
+  ],
+  stops: [],
+  stations: [
+    { project: 'mail-api', at: [86, 186], label: ['Mail API'], side: 'above', dx: 29, dy: -1 },
+    { project: 'container-apps', at: [158, 186], label: ['Container', 'Apps'], side: 'right', dx: -3, dy: -36 },
+    { project: 'hardening', at: [232, 186], label: ['Kubernetes', 'hardening'], side: 'right', dx: 13, dy: 26 },
+    { project: 'kafka', at: [158, 328], label: ['Kafka platform'], side: 'right', dx: -6, dy: 26 },
+    { project: 'service-desk', at: [34, 246], label: ['Service', 'desk'], side: 'right', dx: 0, dy: 0 },
+  ],
+};
+
+const place = (map: Map, { at: [x, y], label, side, dx = 0, dy = 0 }: Stop) => {
+  const { gap, leading } = map;
+  const lift = side === 'above' ? -gap - (label.length - 1) * leading : side === 'below' ? gap + 13 : 5;
+  const shift = side === 'left' ? -gap : side === 'right' ? gap : 0;
+  const anchor = side === 'left' ? 'end' : side === 'right' ? 'start' : 'middle';
+  return { x: x + shift + dx, y: y + lift + dy, anchor } as const;
+};
+---
+
+{
+  [wide, compact].map((map) => (
+    <svg
+      class:list={['map', map.name]}
+      viewBox={map.viewBox}
+      role="group"
+      aria-label="Map of my work: four service lines, with projects at the stations where they meet"
+    >
+      <g aria-hidden="true">
+        {map.tracks.map(({ line, d }) => (
+          <path class:list={['track', line]} d={d} />
+        ))}
+        <path class="train" d={map.ride} pathLength="1" />
+        {map.stops.map((stop) => {
+          const { x, y, anchor } = place(map, stop);
+          return (
+            <>
+              <circle class="stop" cx={stop.at[0]} cy={stop.at[1]} />
+              <text class="stop-name" x={x} y={y} text-anchor={anchor}>
+                {stop.label.map((part, i) => (
+                  <tspan x={x} dy={i ? map.leading : 0}>{part}</tspan>
+                ))}
+              </text>
+            </>
+          );
+        })}
+      </g>
+
+      {map.badges.map(({ line, at: [x, y], width }) => (
+        <a class:list={['map-badge', line]} href={`#${line}`}>
+          <rect x={x - width / 2} y={y - (map.name === 'wide' ? 17 : 13)} width={width} height={map.name === 'wide' ? 34 : 26} rx="5" />
+          <text x={x} y={y + (map.name === 'wide' ? 6.5 : 5)} text-anchor="middle">{lineNames[line]}</text>
+        </a>
+      ))}
+
+      {map.stations.map((station) => {
+        const { x, y, anchor } = place(map, station);
+        const [cx, cy] = station.at;
+        return (
+          <a class="station" href={`#${station.project}`}>
+            <circle class="hit" cx={cx} cy={cy} />
+            {station.to && <path class="link" d={`M${cx} ${cy}L${station.to[0]} ${station.to[1]}`} />}
+            {station.to && <circle cx={station.to[0]} cy={station.to[1]} />}
+            <circle cx={cx} cy={cy} />
+            <text x={x} y={y} text-anchor={anchor}>
+              {station.label.map((part, i) => (
+                <tspan x={x} dy={i ? map.leading : 0}>{i ? part : `${part} `}</tspan>
+              ))}
+            </text>
+          </a>
+        );
+      })}
+    </svg>
+  ))
+}
+
+<style>
+  .map { display: block; width: 100%; height: auto; overflow: visible; }
+  .wide { --track: 13px; --dot: 4.5px; --ring: 13px; --edge: 5px; font-size: 16.5px; }
+  .compact { --track: 9px; --ring: 9px; --edge: 4px; max-width: 540px; margin-inline: auto; font-size: 14px; }
+
+  .track { fill: none; stroke: var(--line); stroke-width: var(--track); }
+
+  /* A short dash that slides along the delivery line, then leaves it. */
+  .train {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: calc(var(--track) * 0.4);
+    stroke-linecap: round;
+    stroke-dasharray: 0.04 2;
+    stroke-dashoffset: 0.06;
+    animation: ride 3s 0.6s cubic-bezier(0.5, 0, 0.35, 1);
+  }
+  @keyframes ride { to { stroke-dashoffset: -1.02; } }
+
+  text { fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+  .stop { r: var(--dot); fill: var(--paper); }
+  .stop-name { fill: var(--muted); font-weight: 500; }
+
+  .map-badge rect { fill: var(--line); }
+  .map-badge text { fill: var(--on-line); font-weight: 700; stroke: none; }
+  .compact .map-badge { font-size: 13.5px; }
+
+  .station circle { r: var(--ring); fill: var(--paper); stroke: var(--ink); stroke-width: var(--edge); }
+  .station .hit { r: 22px; fill: transparent; stroke: none; }
+  .station .link { stroke: var(--ink); stroke-width: calc(var(--edge) * 1.6); }
+  .station text { font-weight: 750; font-size: 1.06em; }
+
+  a { text-decoration: none; }
+  a:hover text { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .station:hover circle:not(.hit) { fill: var(--ink); }
+
+  .wide { display: none; }
+  @media (min-width: 1024px) {
+    .wide { display: block; }
+    .compact { display: none; }
+  }
+  /* Keep labels readable while the map is scaled down. */
+  @media (max-width: 1180px) { .wide { font-size: 18px; } .wide .map-badge { font-size: 16.5px; } }
+</style>

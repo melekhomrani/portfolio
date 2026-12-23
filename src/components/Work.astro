@@ -1,0 +1,122 @@
+---
+/**
+ * Selected work, drawn as a route diagram: each service line runs from its
+ * first project to its last, with a station on every line a project uses.
+ */
+import { lineNames, lineOrder, projects, workIntro } from '../data/site';
+
+const reach = lineOrder.map((line) => {
+  const rows = projects.flatMap((project, row) => (project.lines.includes(line) ? [row] : []));
+  return { line, first: Math.min(...rows), last: Math.max(...rows) };
+});
+---
+
+<section id="work">
+  <div class="wrap">
+    <h2>Selected work</h2>
+    <p class="lead">{workIntro}</p>
+
+    <ol>
+      {projects.map(({ id, name, lines, text, stack, status }, row) => {
+        const columns = lines.map((line) => lineOrder.indexOf(line));
+        const from = Math.min(...columns);
+        const to = Math.max(...columns);
+        return (
+          <li id={id}>
+            <div class="route" aria-hidden="true">
+              {to > from && <span class="link" style={`--from:${from};--to:${to}`} />}
+              {reach.map(({ line, first, last }, column) => row >= first && row <= last && (
+                <span class:list={['rail', line, { starts: row === first, ends: row === last }]} style={`--at:${column}`} />
+              ))}
+              {columns.map((column) => <span class="stop" style={`--at:${column}`} />)}
+            </div>
+            <div class="about">
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </div>
+            <dl>
+              <div>
+                <dt>Services</dt>
+                <dd class="lines">{lines.map((line) => <span class={line}>{lineNames[line]}</span>)}</dd>
+              </div>
+              <div><dt>Built with</dt><dd>{stack.join(', ')}</dd></div>
+              <div><dt>Status</dt><dd>{status}</dd></div>
+            </dl>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .lead { margin-top: 16px; font-size: 1.125rem; color: var(--muted); }
+  ol { margin-top: 12px; }
+
+  li {
+    --gap: 22px;      /* distance between lines */
+    --track: 9px;     /* line thickness */
+    --ring: 20px;     /* station size */
+    --node: 48px;     /* station centre, measured from the top of the row */
+    position: relative;
+    display: grid;
+    gap: 18px;
+    padding: 34px 0 22px calc(3 * var(--gap) + var(--track) + 24px);
+  }
+  .about { display: grid; gap: 10px; }
+  .about p { color: var(--muted); }
+
+  .route { position: absolute; inset: 0; pointer-events: none; }
+  .route span { position: absolute; }
+  .rail { left: calc(var(--at) * var(--gap)); top: 0; bottom: 0; width: var(--track); background: var(--line); z-index: 1; }
+  .rail.starts { top: var(--node); }
+  .rail.ends { bottom: auto; height: var(--node); }
+  .stop {
+    left: calc(var(--at) * var(--gap) + var(--track) / 2 - var(--ring) / 2);
+    top: calc(var(--node) - var(--ring) / 2);
+    width: var(--ring);
+    height: var(--ring);
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    z-index: 2;
+  }
+  /* Drawn under the lines, so it passes below any line the project skips. */
+  .link {
+    left: calc(var(--from) * var(--gap) + var(--track) / 2);
+    top: calc(var(--node) - 4px);
+    width: calc((var(--to) - var(--from)) * var(--gap));
+    height: 8px;
+    background: var(--ink);
+  }
+
+  dl { display: grid; gap: 8px; font-size: 1rem; line-height: 1.45; align-content: start; }
+  dl div { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); }
+  dt { color: var(--muted); }
+  dd { font-weight: 600; }
+  .lines { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .lines span::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.4em;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  @media (min-width: 900px) {
+    li {
+      --gap: 36px;
+      --track: 13px;
+      --ring: 27px;
+      --node: 58px;
+      grid-template-columns: minmax(0, 13fr) minmax(0, 11fr);
+      gap: clamp(32px, 5vw, 72px);
+      padding: 42px 0 26px calc(3 * var(--gap) + var(--track) + 56px);
+    }
+    .stop { border-width: 5px; }
+    .link { top: calc(var(--node) - 5px); height: 10px; }
+    dl { padding-top: 6px; }
+  }
+</style>

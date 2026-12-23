@@ -1,0 +1,18 @@
+---
+import Header from '../components/Header.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" index={false}>
+  <Header />
+  <main class="wrap">
+    <h1>This stop isn’t on the map.</h1>
+    <p>The page you asked for doesn’t exist or has moved.</p>
+    <a class="button" href={import.meta.env.BASE_URL}>Go to the home page</a>
+  </main>
+</Base>
+
+<style>
+  main { display: grid; justify-items: start; gap: 20px; padding-block: clamp(64px, 12vw, 160px); }
+  h1 { font-size: clamp(2.5rem, 1.5rem + 4.4vw, 3.5rem); }
+</style>

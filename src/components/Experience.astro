@@ -1,0 +1,45 @@
+---
+import { education, experience } from '../data/site';
+
+const groups = [
+  { id: 'experience', title: 'Experience', items: experience },
+  { id: 'education', title: 'Education', items: education },
+];
+---
+
+<div class="wrap groups">
+  {groups.map(({ id, title, items }) => (
+    <section id={id}>
+      <h2>{title}</h2>
+      <ol>
+        {items.map(({ when, title, where, text }) => (
+          <li>
+            <p class="when">{when}</p>
+            <div>
+              <h3>{title}</h3>
+              <p class="where">{where}</p>
+              {text && <p class="text">{text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</div>
+
+<style>
+  .groups { border-top: 1px solid var(--rule); }
+  #education { padding-top: 0; }
+  ol { display: grid; gap: 32px; margin-top: 32px; }
+  h3 { font-size: 1.25rem; }
+  .when { color: var(--muted); }
+  .where { font-weight: 600; }
+  .text { margin-top: 8px; color: var(--muted); }
+
+  @media (min-width: 900px) {
+    .groups { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 7vw, 104px); }
+    #education { padding-top: clamp(44px, 5.4vw, 72px); }
+    #experience li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); }
+    h3 { line-height: 1.36; }
+  }
+</style>

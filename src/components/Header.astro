@@ -1,0 +1,37 @@
+---
+import { person } from '../data/site';
+
+const base = import.meta.env.BASE_URL;
+const links = [
+  { id: 'services', text: 'Services', wideOnly: true },
+  { id: 'work', text: 'Work', wideOnly: false },
+  { id: 'experience', text: 'Experience', wideOnly: true },
+  { id: 'contact', text: 'Contact', wideOnly: false },
+];
+---
+
+<header class="wrap">
+  <a class="home" href={base}>
+    <svg viewBox="0 0 251 262" width="30" height="31" aria-hidden="true">
+      <path d="M1 29V201L38 223V94L125 146L211 94V223L250 201V29L187 64V19.5L151.5 1V81.5L125 100L97.5 81.5V1L63 19.5V64L1 29Z M187 149.5V239L151.5 261V168.5L187 149.5Z M63 149.5L97.5 168.5V261L63 239V149.5Z" fill="currentColor"></path>
+    </svg>
+    <span>{person.name}</span>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      {links.map(({ id, text, wideOnly }) => (
+        <li class:list={{ 'wide-only': wideOnly }}><a href={`${base}#${id}`}>{text}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; }
+  .home { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 800; font-size: 1.125rem; text-decoration: none; }
+  .home span { padding-top: 0.15em; }
+  ul { display: flex; gap: clamp(16px, 2.6vw, 36px); }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding-top: 0.15em; font-weight: 600; text-decoration: none; }
+  nav a:hover, .home:hover span { text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (max-width: 579px) { .wide-only { display: none; } }
+</style>
