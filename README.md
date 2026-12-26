@@ -6,7 +6,7 @@ It is a static [Astro](https://astro.build) site. The hero is a transit map draw
 
 ## Run it
 
-You need Node 24.
+You need Node 26.
 
 ```sh
 npm install
