@@ -2,7 +2,7 @@
   "name": "portfolio",
   "private": true,
   "type": "module",
-  "homepage": "https://melekhomrani.github.io/portfolio/",
+  "homepage": "https://www.melekhomrani.dev/",
   "engines": {
     "node": ">=22.23.4"
   },

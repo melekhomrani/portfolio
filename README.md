@@ -1,6 +1,6 @@
 # Portfolio
 
-Source of [melekhomrani.github.io/portfolio](https://melekhomrani.github.io/portfolio/), the site of Melek Homrani, DevSecOps and platform engineer.
+Source of [www.melekhomrani.dev](https://www.melekhomrani.dev/), the site of Melek Homrani, DevSecOps and platform engineer.
 
 It is a static [Astro](https://astro.build) site. The hero is a transit map drawn as inline SVG: each line is a service, and each project is a station on the lines it used.
 
@@ -10,7 +10,7 @@ You need Node 26.
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321/portfolio/
+npm run dev      # http://localhost:4321/
 ```
 
 ## Change the content
@@ -21,7 +21,7 @@ A new project also needs a station on the map. Add one, with its position, to bo
 
 ## Publish
 
-Push to `main`. [The workflow](.github/workflows/deploy.yml) builds the site, checks it and updates the live page. Pull requests are built and checked but not published.
+Push to `main` and Vercel builds the site and updates the live page. [The workflow](.github/workflows/check.yml) builds and checks every push and pull request.
 
 The check fails if a page points at a missing file or if the home page grows past 100 KB. To run it yourself:
 

@@ -1,10 +1,9 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://melekhomrani.github.io',
-  // GitHub Pages serves this repo from /portfolio/. Without `base`, every asset
-  // URL points at the domain root and the live page comes up blank.
-  base: '/portfolio/',
+  site: 'https://www.melekhomrani.dev',
+  // scripts/check-dist.mjs reads this too.
+  base: '/',
   build: { inlineStylesheets: 'always' },
   fonts: [
     {
